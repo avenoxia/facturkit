@@ -28,6 +28,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: distributions, path: python/dist/ }
   publier:
+    # Verrou anti-publication accidentelle (21/12) : une étiquette seule ne publie rien.
+    # Publier = mettre la variable de dépôt PUBLICATION_AUTORISEE à « oui » (Settings > Variables), puis la remettre à « non ».
+    if: vars.PUBLICATION_AUTORISEE == 'oui'
     needs: construire
     runs-on: ubuntu-latest
     environment:

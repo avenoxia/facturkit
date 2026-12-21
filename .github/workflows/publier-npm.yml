@@ -9,6 +9,9 @@ permissions:
   contents: read
 jobs:
   publier:
+    # Verrou anti-publication accidentelle (21/12) : une étiquette seule ne publie rien.
+    # Publier = mettre la variable de dépôt PUBLICATION_AUTORISEE à « oui » (Settings > Variables), puis la remettre à « non ».
+    if: vars.PUBLICATION_AUTORISEE == 'oui'
     runs-on: ubuntu-latest
     environment:
       name: npm
