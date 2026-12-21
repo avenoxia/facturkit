@@ -1,0 +1,39 @@
+{
+  "name": "@avenoxia/facturkit",
+  "version": "0.1.0",
+  "description": "Détection du format et contrôles de cohérence arithmétique de factures électroniques CII et UBL (Factur-X, ZUGFeRD, XRechnung, Peppol), sans dépendance ; client de l'API facturkit.",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "LICENSE",
+    "LISEZMOI.md"
+  ],
+  "scripts": {
+    "test": "node --test test/index.test.js"
+  },
+  "keywords": [
+    "factur-x",
+    "zugferd",
+    "xrechnung",
+    "peppol",
+    "en16931",
+    "e-invoicing"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avenoxia/facturkit.git",
+    "directory": "js"
+  },
+  "homepage": "https://github.com/avenoxia/facturkit/tree/main/js#readme",
+  "bugs": {
+    "url": "https://github.com/avenoxia/facturkit/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

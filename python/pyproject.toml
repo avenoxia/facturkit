@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facturkit"
+version = "0.1.0"
+description = "Validation de factures électroniques Factur-X, ZUGFeRD, XRechnung, EN 16931, Peppol BIS Billing 3 (UBL, CII) — rapports FR/EN/DE, lots, CLI."
+readme = "LISEZMOI.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later OR LicenseRef-facturkit-commerciale" }
+dependencies = ["lxml>=5", "saxonche>=12", "pikepdf>=9", "factur-x>=3"]
+keywords = ["factur-x", "zugferd", "xrechnung", "en16931", "peppol", "e-invoicing", "facture-electronique"]
+
+[project.urls]
+Homepage = "https://github.com/avenoxia/facturkit"
+Source = "https://github.com/avenoxia/facturkit"
+Issues = "https://github.com/avenoxia/facturkit/issues"
+
+[project.scripts]
+facturkit = "facturkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

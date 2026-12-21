@@ -1,0 +1,36 @@
+name: Publier @avenoxia/facturkit sur npm
+# Déclenché seulement par une étiquette js-vX.Y.Z poussée par un mainteneur.
+# Trusted Publishing (OIDC) : npm >= 11.5.1 et Node >= 22.14 ; provenance générée automatiquement.
+# Le paquet doit déjà exister sur npm pour activer le Trusted Publisher (voir INTERVENTIONS-HUMAINES.md, H5).
+on:
+  push:
+    tags: ["js-v*"]
+permissions:
+  contents: read
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@avenoxia/facturkit
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm install -g npm@latest
+      - name: Vérifier que l'étiquette correspond à la version
+        env: { ETIQUETTE: "${{ github.ref_name }}" }
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [ "${ETIQUETTE#js-v}" = "$v" ] || { echo "Étiquette $ETIQUETTE ≠ version $v"; exit 1; }
+      - run: node -e "require('./index.js')"
+      - run: npm publish
