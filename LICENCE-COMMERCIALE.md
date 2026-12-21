@@ -2,7 +2,7 @@
 
 **Brouillon non validé. Prix et conditions « à valider par l utilisateur ».**
 
-Éditeur : {{NOM_COMMERCIAL}}, SIRET {{SIRET}}, {{ADRESSE}}.
+Éditeur : Aurélien Benoit EI – Avenoxia, SIRET {{SIRET}}, {{ADRESSE}}.
 
 1. Objet : droit d utiliser, intégrer et distribuer facturkit dans un logiciel ou un service **sans les obligations de l AGPL-3.0** (publication du code source des modifications et du service).
 2. Éditions : *Communautaire* (AGPL-3.0-or-later, gratuite) ; *Commerciale* (clé signée, vérifiée hors ligne) qui ajoute : lots sans limite de nombre de fichiers, rapports HTML en marque blanche, support et mises à jour pendant la durée de la clé.
