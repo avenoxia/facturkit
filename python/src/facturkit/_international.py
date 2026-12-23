@@ -1,4 +1,4 @@
-# Fichier synchronisé depuis /home/ubuntu/prod-1214/b-facturation/facturation.py (synchroniser.py) : ne pas modifier ici.
+# Moteur international synchronisé (voir SOURCES-SYNCHRO.json).
 """Validation XRechnung with KoSIT rule artifacts and the existing PDF engine."""
 import argparse
 from functools import lru_cache

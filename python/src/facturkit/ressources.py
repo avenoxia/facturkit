@@ -4,6 +4,8 @@ import hashlib, os, shutil
 from pathlib import Path
 
 ATTENDUS = {  # fichier -> rôle
+    "facturx-1.10": "Artefacts externes Factur-X 1.10 (D25A-1)",
+    "br-fr": "Règles françaises BR-FR FNFE-MPE (facultatives)",
     "configuration.zip": "Configuration KoSIT XRechnung (schémas UBL/CII, règles CEN et XRechnung)",
     "cii2ubl.jar": "Conversion CII vers UBL (phax/en16931-cii2ubl)",
     "peppol/CEN-EN16931-UBL.xsl": "Règles CEN EN 16931 compilées (Peppol)",
@@ -29,16 +31,16 @@ def java():
 
 def file_java(command):
     """Utilise la file commune si elle est installée sur cet hôte."""
-    wrapper = Path.home() / "lancement-0104/coordination/java-file.sh"
-    return [str(wrapper), *command] if wrapper.is_file() else command
+    wrapper = Path(os.environ["FACTURKIT_JAVA_WRAPPER"]) if os.environ.get("FACTURKIT_JAVA_WRAPPER") else None
+    return [str(wrapper), *command] if wrapper and wrapper.is_file() else command
 
 
 def configurer_verapdf():
     """Préserve le moteur synchronisé : le programme externe prend la file."""
     from ._moteur import briques
-    wrapper = Path.home() / "lancement-0104/coordination/verapdf-file.sh"
+    wrapper = Path(os.environ["FACTURKIT_VERAPDF_WRAPPER"]) if os.environ.get("FACTURKIT_VERAPDF_WRAPPER") else None
     executable = briques.verapdf()
-    if wrapper.is_file() and executable and executable != str(wrapper):
+    if wrapper and wrapper.is_file() and executable and executable != str(wrapper):
         os.environ["HPLUS_VERAPDF_REEL"] = executable
         os.environ["VERAPDF"] = str(wrapper)
 

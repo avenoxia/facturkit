@@ -158,12 +158,29 @@ def _traduire_xsd(msg):
     return "Le XML ne respecte pas le schéma (XSD). Message technique : %s" % msg[:200], "Corrigez la structure indiquée ; comparez avec un exemple officiel du même profil."
 
 
+def _artefacts_110(profil):
+    from ..ressources import dossier
+    base = dossier() / "facturx-1.10"
+    if not base.is_dir():
+        return None
+    profils = {"minimum": (0, "MINIMUM"), "basicwl": (1, "BASICWL"),
+               "basic": (2, "BASIC"), "en16931": (3, "EN16931"), "extended": (4, "EXTENDED")}
+    numero, nom = profils[profil]
+    sous = base / f"{numero}_Factur-X_1.10.0_{nom}"
+    xslt = "BASIC-WL" if nom == "BASICWL" else nom
+    return (str(sous / f"Factur-X_1.10.0_{nom}.xsd"),
+            str(sous / f"_XSLT_{xslt}" / f"FACTUR-X_{xslt}.xslt"))
+
+
 def _controle_xsd(octets, racine, famille, profil, rapport):
     d = briques.dossier_facturx()
-    if not d:
+    artefacts = _artefacts_110(profil) if famille == "CII" and profil in PROFILS and profil != "xrechnung" else None
+    if not d and not artefacts:
         rapport.controle("Schéma XSD", "indisponible", "paquet « factur-x » non installé (scripts/installer_briques.py)")
         return
-    if famille == "UBL":
+    if artefacts:
+        chemin = artefacts[0]
+    elif famille == "UBL":
         chemin = os.path.join(d, "ubl-2.1", "maindoc", "UBL-%s-2.1.xsd" % _local(racine))
     else:
         p = profil if profil in PROFILS else "en16931"
@@ -192,7 +209,10 @@ def _controle_schematron(octets, famille, profil, rapport):
     d = briques.dossier_facturx()
     taches = []
     if famille == "CII":
-        if profil in PROFILS and d and PROFILS[profil][3]:
+        artefacts = _artefacts_110(profil) if profil in PROFILS and profil != "xrechnung" else None
+        if artefacts:
+            taches.append(("Règles Factur-X 1.10 %s" % PROFILS[profil][0], artefacts[1]))
+        elif profil in PROFILS and d and PROFILS[profil][3]:
             xs = os.path.join(d, PROFILS[profil][1], PROFILS[profil][3])
             taches.append(("Règles du profil Factur-X %s" % PROFILS[profil][0], xs))
         elif profil in PROFILS and PROFILS[profil][3]:

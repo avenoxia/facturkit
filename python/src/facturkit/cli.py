@@ -29,6 +29,7 @@ def main(argv=None):
     p.add_argument("--langue", choices=("fr", "en", "de"), default="fr")
     s = p.add_subparsers(dest="action", required=True)
     v = s.add_parser("valider"); v.add_argument("fichier", type=Path); v.add_argument("--format", choices=("json", "texte", "html"), default="texte")
+    v.add_argument("--france", action="store_true", help="contrôles BR-FR FNFE-MPE")
     v.add_argument("--marque", help="marque blanche du rapport HTML (édition commerciale)")
     l = s.add_parser("lot"); l.add_argument("dossier", type=Path); l.add_argument("sortie", type=Path)
     c = s.add_parser("convertir"); c.add_argument("sortie", type=Path); c.add_argument("fichiers", type=Path, nargs="+")
@@ -37,7 +38,7 @@ def main(argv=None):
     r = s.add_parser("ressources"); r.add_argument("--installer-depuis", type=Path); r.add_argument("--sommes", type=Path)
     a = p.parse_args(argv)
     if a.action == "valider":
-        rap = valider(a.fichier.read_bytes(), a.langue, a.fichier.name)
+        rap = valider(a.fichier.read_bytes(), a.langue, a.fichier.name, france=a.france)
         if a.format == "json":
             print(json.dumps(rap, ensure_ascii=False, indent=1))
         elif a.format == "html":

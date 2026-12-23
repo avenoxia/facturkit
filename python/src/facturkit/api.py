@@ -17,7 +17,7 @@ PROFILS = [
     {"format": "Peppol BIS Billing 3.0 UBL", "etat": "validé", "preuve": "exemples officiels OpenPeppol"},
     {"format": "EN 16931 CII / UBL hors profils nationaux", "etat": "validé", "preuve": "schematrons CEN officiels (moteur P31, 56 tests)"},
     {"format": "Conversion CII vers UBL (XRechnung)", "etat": "validé", "preuve": "sortie revalidée XRechnung UBL"},
-    {"format": "Factur-X 1.0 France (réforme 2026-2027), CIUS nationales hors DE", "etat": "partiel", "preuve": "règles EN 16931 seulement ; règles nationales françaises non intégrées"},
+    {"format": "Factur-X 1.0 France (réforme 2026-2027), CIUS nationales hors DE", "etat": "partiel", "preuve": "contrôle BR-FR FNFE-MPE v1.4.0.04 disponible sur demande avec artefacts externes"},
     {"format": "ZUGFeRD 1.0", "etat": "non pris en charge", "preuve": "refusé avec message XML-003"},
     {"format": "Peppol CII, autres pays Peppol (règles nationales)", "etat": "préparé", "preuve": "non testé"},
 ]
@@ -98,7 +98,15 @@ def _depuis_inter(r, langue):
             "verdict_moteur": r["verdict"], "controles": [], "constats": constats}
 
 
-def valider(octets, langue="fr", nom="facture"):
+def valider(octets, langue="fr", nom="facture", *, france=False):
+    rap = _valider_technique(octets, langue, nom)
+    if france:
+        from .france import appliquer
+        rap = _final(appliquer(octets, rap), langue)
+    return rap
+
+
+def _valider_technique(octets, langue="fr", nom="facture"):
     if langue not in LANGUES:
         raise ValueError("langue : fr, en ou de")
     if not octets.startswith(b"%PDF-"):

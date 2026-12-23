@@ -5,6 +5,8 @@ from datetime import date
 
 CLE_PUBLIQUE = "dJhLqk1tyero-11T7PXuVHELzlcEFry-fJoYvsPuHl4"  # écrite par outils/emettre_cle.py --initialiser (clé de TEST à remplacer avant vente)
 
+CLES_PUBLIQUES_SUPPLEMENTAIRES = ()  # rotation : clés publiques de production encore valides
+
 p = 2 ** 255 - 19
 L = 2 ** 252 + 27742317777372353535851937790883648493
 d = -121665 * pow(121666, p - 2, p) % p
@@ -114,19 +116,37 @@ def b64e(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
+def identifiant_cle(cle_publique):
+    """Empreinte SHA-256 de la clé publique brute, identifiant signé par l'émetteur."""
+    return hashlib.sha256(_b64d(cle_publique)).hexdigest()
+
+
 def verifier(cle, aujourdhui=None, cle_publique=None):
-    """Renvoie (valide, données ou motif)."""
+    """Renvoie (valide, données ou motif). Les anciennes licences utilisent la clé active."""
     try:
         charge, sig = cle.strip().split(".")
         brut = _b64d(charge)
-        pk = _b64d(cle_publique or CLE_PUBLIQUE)
-    except Exception:
+        data = json.loads(brut)
+        if not isinstance(data, dict):
+            raise ValueError("charge")
+        active = cle_publique or CLE_PUBLIQUE
+        autorisees = (active,) if cle_publique else (active, *CLES_PUBLIQUES_SUPPLEMENTAIRES)
+        cles = {identifiant_cle(pk): pk for pk in autorisees}
+        kid = data.get("kid", identifiant_cle(active))
+        if not isinstance(kid, str) or kid not in cles:
+            return False, "identifiant de clé inconnu"
+        pk = _b64d(cles[kid])
+        signature = _b64d(sig)
+    except (ValueError, TypeError, AttributeError):
         return False, "format de clé invalide"
-    if not verifier_signature(pk, brut, _b64d(sig)):
+    if not verifier_signature(pk, brut, signature):
         return False, "signature invalide"
-    data = json.loads(brut)
     if data.get("produit") != "facturkit":
         return False, "clé d'un autre produit"
-    if (aujourdhui or date.today()).isoformat() > data.get("expire", "0000"):
+    try:
+        expiration = date.fromisoformat(data.get("expire", ""))
+    except (ValueError, TypeError):
+        return False, "date d'expiration invalide"
+    if (aujourdhui or date.today()) > expiration:
         return False, "clé expirée"
     return True, data

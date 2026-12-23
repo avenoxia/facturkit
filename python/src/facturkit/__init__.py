@@ -6,7 +6,7 @@ Contrôle technique, pas une certification : réussir les corpus officiels ne va
 import os
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 from . import ressources as _r
 
 os.environ.setdefault("VALIDFACTURE_BRIQUES", str(_r.dossier() / "briques"))
