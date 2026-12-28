@@ -84,7 +84,7 @@ def _configuration():
 
 def _depuis_p31(r, langue):
     v = {"conforme": "valide", "non_conforme": "invalide", "incoherences": "invalide"}.get(r["verdict"], "non_verifiable")
-    constats = [{"code": c["code"], "gravite": c["gravite"], "message": messages.message(c["code"], langue, c["cause"]),
+    constats = [{"code": c["code"], "gravite": c["gravite"], "message": messages.message(c["code"], langue, c["cause"], c.get("message_officiel", "")),
                  "correction": c["correction"] if langue == "fr" else "", "champ": c.get("champ", ""), "emplacement": c.get("emplacement", ""),
                  "detail_source": c.get("message_officiel", "")} for c in r["constats"]]
     return {"moteur": "p31", "format": r.get("format"), "profil": r.get("profil"), "verdict": v, "verdict_moteur": r["verdict"],
@@ -129,7 +129,7 @@ def _valider_technique(octets, langue="fr", nom="facture"):
 def _final(rap, langue):
     rap["verdict_libelle"] = messages.VERDICTS[langue][rap["verdict"]]
     rap["langue"] = langue
-    rap["mention"] = MENTION
+    rap["mention"] = messages.MENTIONS.get(langue, MENTION)
     from . import __version__
     rap["version"] = __version__
     return rap

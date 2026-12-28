@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facturkit"
-version = "0.1.4"
+version = "0.1.5"
 description = "Create Factur-X PDFs and check e-invoices offline: Factur-X, ZUGFeRD, XRechnung, EN 16931, Peppol BIS Billing 3. Reports in English, French and German."
 readme = "LISEZMOI.md"
 requires-python = ">=3.10"

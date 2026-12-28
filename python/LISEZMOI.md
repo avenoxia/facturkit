@@ -34,9 +34,9 @@ Profiles: `MINIMUM`, `BASICWL`, `BASIC`, `EN16931`, `EXTENDED`. Languages: `en`,
 ## Check an invoice
 
 ```sh
-facturkit --langue en valider invoice.pdf
-facturkit --langue en valider invoice.xml --format json
-facturkit --langue en lot folder results
+facturkit validate invoice.pdf
+facturkit validate invoice.xml --format json
+facturkit batch folder results
 ```
 
 ```python
@@ -54,10 +54,10 @@ Exit codes: 0 valid, 1 invalid, 2 could not be fully checked.
 For Factur-X, ZUGFeRD, EN 16931 and XRechnung, one command downloads the CEN and KoSIT files (4 MB, fixed versions, checksums verified):
 
 ```
-facturkit ressources --download
+facturkit resources --download
 ```
 
-For the rest, put the files in `~/.local/share/facturkit`, or in the folder named by `FACTURKIT_RESSOURCES`. `facturkit ressources` shows what is missing.
+For the rest, put the files in `~/.local/share/facturkit`, or in the folder named by `FACTURKIT_RESSOURCES`. `facturkit resources` shows what is missing.
 
 | To check | Install |
 |---|---|
@@ -68,7 +68,7 @@ For the rest, put the files in `~/.local/share/facturkit`, or in the folder name
 | Peppol BIS Billing 3 | `configuration.zip`, and the two compiled files in `peppol/` |
 | CII to UBL conversion | `cii2ubl.jar` and Java |
 
-`facturkit ressources --installer-depuis FOLDER` copies them from a folder you prepared. Nothing is downloaded unless you ask for it, and no invoice is ever sent.
+`facturkit resources --installer-depuis FOLDER` copies them from a folder you prepared. Nothing is downloaded unless you ask for it, and no invoice is ever sent.
 
 ## Limits
 

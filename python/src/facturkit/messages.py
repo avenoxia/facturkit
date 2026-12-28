@@ -50,9 +50,21 @@ VERDICTS = {"fr": {"valide": "valide", "invalide": "invalide", "non_verifiable":
             "de": {"valide": "gültig", "invalide": "ungültig", "non_verifiable": "nicht prüfbar"}}
 
 
-def message(code, langue, francais):
+MENTIONS = {"en": "Technical check, not a certification: this tool is not an approved platform and sends nothing to the tax administration. No file is kept.",
+            "de": "Technische Prüfung, keine Zertifizierung: Dieses Werkzeug ist keine zugelassene Plattform und übermittelt nichts an die Finanzverwaltung. Es wird keine Datei gespeichert."}
+GRAVITES = {"en": {"erreur": "error", "avertissement": "warning", "information": "information"},
+            "de": {"erreur": "Fehler", "avertissement": "Warnung", "information": "Hinweis"}}
+RAPPORT = {"fr": ("Format", "Profil", "Gravité", "Code", "Message", "Emplacement"),
+           "en": ("Format", "Profile", "Severity", "Code", "Message", "Location"),
+           "de": ("Format", "Profil", "Schweregrad", "Code", "Meldung", "Position")}
+
+
+def message(code, langue, francais, officiel=""):
     if langue == "fr":
         return francais
     if code in EN_DE:
         return EN_DE[code][0 if langue == "en" else 1]
+    officiel = " ".join((officiel or "").split())
+    if officiel:
+        return ("Official rule violated: " if langue == "en" else "Offizielle Regel verletzt: ") + officiel
     return GENERIQUE[langue]

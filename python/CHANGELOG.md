@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.5
+
+- Rapports en anglais et en allemand : le texte de la règle officielle est affiché dans le message, avec les titres et la mention traduits.
+- Commandes anglaises : `validate`, `batch`, `convert`, `profiles`, `license`, `resources`, en anglais par défaut. Les commandes françaises ne changent pas.
+
 ## 0.1.4
 
 - Clé publique de production pour vérifier les licences commerciales, et texte de la licence clarifié.
