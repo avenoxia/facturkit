@@ -1,6 +1,6 @@
 """Composants officiels externes (non inclus dans le paquet) : Java, veraPDF, configuration KoSIT, règles Peppol, CII2UBL, schematrons CEN.
 Emplacement : variable FACTURKIT_RESSOURCES (défaut ~/.local/share/facturkit)."""
-import hashlib, os, shutil
+import hashlib, io, os, shutil, tempfile, urllib.request, zipfile
 from pathlib import Path
 
 ATTENDUS = {  # fichier -> rôle
@@ -90,3 +90,47 @@ def installer(depuis, sommes=None):
             shutil.copy2(src, dst)
         copies.append(nom)
     return copies
+
+
+CEN = "https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/download/validation-1.3.17/"
+TELECHARGEABLES = {  # version fixe, empreintes publiées par l'éditeur (CEN : EUPL 1.2 ; KoSIT : Apache 2.0)
+    "briques/cen-cii": ("en16931-cii-1.3.17.zip", "e5f3235824b6b38454b1d54cf3f14e01efb5b33971fbefc4e64997d0ef619e89", "xslt/EN16931-CII-validation.xslt"),
+    "briques/cen-ubl": ("en16931-ubl-1.3.17.zip", "bf02a0e3f6cbe692a4a28e70be7bdcaded5612b4169b543e13d6cb4f33c29e92", "xslt/EN16931-UBL-validation.xslt"),
+    "configuration.zip": ("xrechnung-3.0.2-validator-configuration-2026-08-31.zip", "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8", None),
+}
+KOSIT = "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/"
+
+
+def telecharger(ouvrir=urllib.request.urlopen):
+    """Télécharge les règles EN 16931 (CEN) et XRechnung (KoSIT), seulement sur demande. L'empreinte est vérifiée avant toute écriture ; aucun document n'est envoyé."""
+    faits = []
+    for nom, (fichier, empreinte, temoin) in TELECHARGEABLES.items():
+        dst = dossier() / nom
+        if (dst / temoin if temoin else dst).is_file():
+            continue
+        try:
+            with ouvrir(urllib.request.Request((CEN if temoin else KOSIT) + fichier, headers={"User-Agent": "facturkit"}), timeout=60) as r:
+                octets = r.read(20_000_001)
+        except OSError as e:
+            raise ConnectionError(f"{fichier} : téléchargement impossible / download failed ({e})") from e
+        if hashlib.sha256(octets).hexdigest() != empreinte:
+            raise ValueError(f"{fichier} : empreinte SHA-256 différente, rien n'est installé / checksum mismatch, nothing installed")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not temoin:
+            provisoire = dst.with_suffix(".partiel")
+            provisoire.write_bytes(octets)
+            os.replace(provisoire, dst)
+            faits.append(nom)
+            continue
+        with tempfile.TemporaryDirectory(dir=dst.parent) as tmp, zipfile.ZipFile(io.BytesIO(octets)) as z:
+            for i in z.infolist():
+                n = i.filename.replace("\\", "/")
+                if not i.is_dir() and n.startswith(("xslt/", "LICENSE", "README")) and ".." not in n.split("/"):
+                    c = Path(tmp) / "x" / n
+                    c.parent.mkdir(parents=True, exist_ok=True)
+                    c.write_bytes(z.read(i))
+            if not (Path(tmp) / "x" / temoin).is_file():
+                raise ValueError(f"{fichier} : contenu inattendu / unexpected content")
+            shutil.copytree(Path(tmp) / "x", dst, dirs_exist_ok=True)
+        faits.append(nom)
+    return faits

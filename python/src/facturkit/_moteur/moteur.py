@@ -1,4 +1,5 @@
 """Moteur de validation : PDF Factur-X, XML CII, XML UBL. Retourne un rapport (dict) en français."""
+from urllib.parse import unquote
 import hashlib, io, os, re, tempfile, time
 import lxml.etree as ET
 from . import briques, catalogue, coherence, MENTION, VERSION
@@ -50,10 +51,24 @@ class Rapport:
                 "controles": self.controles, "constats": self.constats, "mention": MENTION}
 
 
+class _CheminsLongs(ET.Resolver):
+    """Windows : libxml2 n'ouvre pas les schémas importés dont le chemin dépasse 260 caractères."""
+    def resolve(self, url, pubid, context):
+        chemin = os.path.abspath(unquote(re.sub(r"^file:/+", "", url)))
+        try:
+            with open("\\\\?\\" + chemin, "rb") as f:
+                return self.resolve_string(f.read(), context, base_url=url)
+        except OSError:
+            return None
+
+
 def _xsd(chemin):
     s = _xsd_cache.get(chemin)
     if s is None:
-        s = ET.XMLSchema(ET.parse(chemin))
+        analyseur = ET.XMLParser(no_network=True)
+        if os.name == "nt":
+            analyseur.resolvers.add(_CheminsLongs())
+        s = ET.XMLSchema(ET.parse(chemin, analyseur))
         _xsd_cache[chemin] = s
     return s
 

@@ -36,6 +36,7 @@ def main(argv=None):
     s.add_parser("profils")
     li = s.add_parser("licence"); li.add_argument("cle")
     r = s.add_parser("ressources"); r.add_argument("--installer-depuis", type=Path); r.add_argument("--sommes", type=Path)
+    r.add_argument("--telecharger", "--download", action="store_true", help="télécharge les règles officielles EN 16931 et XRechnung (4 Mo) / download the official EN 16931 and XRechnung rules (4 MB)")
     a = p.parse_args(argv)
     if a.action == "valider":
         rap = valider(a.fichier.read_bytes(), a.langue, a.fichier.name, france=a.france)
@@ -71,6 +72,11 @@ def main(argv=None):
     if a.action == "ressources":
         if a.installer_depuis:
             print(json.dumps(ressources.installer(a.installer_depuis, a.sommes), ensure_ascii=False))
+        if a.telecharger:
+            try:
+                print(json.dumps(ressources.telecharger(), ensure_ascii=False))
+            except (ConnectionError, ValueError) as e:
+                print(e, file=sys.stderr); return 1
         for x in ressources.etat():
             print(f"{'ok ' if x['present'] else 'ABSENT'} {x['composant']} — {x['role']}")
         return 0

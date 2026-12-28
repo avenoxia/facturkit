@@ -3,7 +3,7 @@ Format : base64url(JSON) "." base64url(signature). L'édition communautaire (AGP
 import base64, hashlib, json
 from datetime import date
 
-CLE_PUBLIQUE = "dJhLqk1tyero-11T7PXuVHELzlcEFry-fJoYvsPuHl4"  # écrite par outils/emettre_cle.py --initialiser (clé de TEST à remplacer avant vente)
+CLE_PUBLIQUE = "08iAjs4xLVFAYcTjdNQsG5R60yhF9JqAuZOU95DFIiQ"  # clé publique de production ; la clé privée n'est dans aucun paquet
 
 CLES_PUBLIQUES_SUPPLEMENTAIRES = ()  # rotation : clés publiques de production encore valides
 
